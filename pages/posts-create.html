@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create New Post - Mini CMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+      integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+  <body
+    class="bg-gray-100"
+    x-data="{ sidebarOpen: true, activeTab: 'content', featuredImage: null, charCount: 0, excerptCount: 0 }"
+  >
+    <div class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <aside
+        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+        class="sidebar fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0"
+      ></aside>
+
+      <!-- Main Content -->
+      <div class="flex flex-col flex-1 overflow-hidden">
+        <!-- Top Header -->
+        <header
+          class="top-header flex items-center justify-between h-16 px-6 bg-white border-b border-gray-200"
+        >
+          <!-- <div class="flex items-center">
+            <button
+              @click="sidebarOpen = !sidebarOpen"
+              class="text-gray-500 focus:outline-none lg:hidden"
+            >
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+            <h1 class="ml-4 text-2xl font-semibold text-gray-800">
+              Create New Post
+            </h1>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <button
+              class="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+            >
+              <i class="fas fa-bell text-xl"></i>
+              <span
+                class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"
+              ></span>
+            </button>
+            <div x-data="{ open: false }" class="relative">
+              <button
+                @click="open = !open"
+                class="flex items-center space-x-3 focus:outline-none"
+              >
+                <img
+                  src="https://ui-avatars.com/api/?name=Admin&background=3b82f6&color=fff"
+                  alt="Admin"
+                  class="w-10 h-10 rounded-full"
+                />
+                <span class="hidden md:block text-sm font-medium text-gray-700"
+                  >Admin User</span
+                >
+                <i class="fas fa-chevron-down text-sm text-gray-500"></i>
+              </button>
+              <div
+                x-show="open"
+                @click.away="open = false"
+                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50"
+              >
+                <a
+                  href="#"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  <i class="fas fa-user mr-2"></i> Profile
+                </a>
+                <a
+                  href="settings.html"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  <i class="fas fa-cog mr-2"></i> Settings
+                </a>
+                <hr class="my-2" />
+                <a
+                  href="#"
+                  class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                >
+                  <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </a>
+              </div>
+            </div>
+          </div> -->
+        </header>
+
+        <!-- Page Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100">
+          <div class="container mx-auto px-6 py-8">
+            <form
+              class="grid grid-cols-1 lg:grid-cols-3 gap-6"
+              id="formSubmitPost"
+              enctype="multipart/form-data"
+            >
+              <!-- Main Content Area -->
+              <div class="lg:col-span-2 space-y-6">
+                <!-- Title Section -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >Post Title *</label
+                    >
+                    <input
+                      id="title"
+                      type="text"
+                      placeholder="Enter your post title here..."
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-lg font-semibold"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <!-- Featured Image Section -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <label class="block text-sm font-medium text-gray-700 mb-4"
+                    >Featured Image</label
+                  >
+                  <div
+                    x-show="!featuredImage"
+                    @drop="featuredImage = $event.dataTransfer.files[0].name; $event.preventDefault()"
+                    @dragover="$event.preventDefault()"
+                    class="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center cursor-pointer hover:bg-blue-50 transition-colors"
+                  >
+                    <div class="mb-4">
+                      <i
+                        class="fas fa-cloud-upload-alt text-4xl text-blue-400"
+                      ></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-700 mb-1">
+                      Drag and drop your image here
+                    </p>
+                    <p class="text-xs text-gray-500 mb-3">or</p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      id="imageUpload"
+                      @change="featuredImage = $event.target.files[0].name"
+                    />
+                    <label
+                      for="imageUpload"
+                      class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium cursor-pointer hover:bg-blue-700 inline-block"
+                    >
+                      Choose Image
+                    </label>
+                    <p class="text-xs text-gray-500 mt-3">
+                      PNG, JPG, WebP up to 5MB
+                    </p>
+                  </div>
+                  <div
+                    x-show="featuredImage"
+                    class="bg-gray-100 rounded-lg p-4"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <i class="fas fa-image text-2xl text-gray-400"></i>
+                        <div>
+                          <p
+                            class="text-sm font-medium text-gray-700"
+                            x-text="featuredImage"
+                          ></p>
+                          <p class="text-xs text-gray-500">Ready to upload</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        @click="featuredImage = null"
+                        class="text-red-600 hover:text-red-800"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Content Tabs -->
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                  <div class="flex border-b border-gray-200">
+                    <button
+                      type="button"
+                      @click="activeTab = 'content'"
+                      :class="activeTab === 'content' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-800'"
+                      class="px-6 py-4 font-medium text-sm transition-colors"
+                    >
+                      <i class="fas fa-file-alt mr-2"></i>Content
+                    </button>
+                    <button
+                      type="button"
+                      @click="activeTab = 'seo'"
+                      :class="activeTab === 'seo' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-800'"
+                      class="px-6 py-4 font-medium text-sm transition-colors"
+                    >
+                      <i class="fas fa-search mr-2"></i>SEO
+                    </button>
+                  </div>
+
+                  <!-- Content Tab -->
+                  <div x-show="activeTab === 'content'" class="p-6">
+                    <div class="mb-4 pb-4 border-b border-gray-200">
+                      <div class="flex flex-wrap gap-2 mb-3">
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-bold mr-1"></i>Bold
+                        </button>
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-italic mr-1"></i>Italic
+                        </button>
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-underline mr-1"></i>Underline
+                        </button>
+                        <div class="border-l border-gray-300"></div>
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-link mr-1"></i>Link
+                        </button>
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-image mr-1"></i>Image
+                        </button>
+                        <div class="border-l border-gray-300"></div>
+                        <button
+                          type="button"
+                          class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 font-medium transition-colors"
+                        >
+                          <i class="fas fa-list mr-1"></i>List
+                        </button>
+                      </div>
+                    </div>
+                    <textarea
+                      id="contentText"
+                      placeholder="Write your post content here..."
+                      @input="charCount = $event.target.value.length"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 resize-none font-mono text-sm"
+                      rows="12"
+                    ></textarea>
+                    <div class="flex justify-between mt-2">
+                      <p class="text-xs text-gray-500">
+                        Supports Markdown and HTML formatting
+                      </p>
+                      <p
+                        class="text-xs font-medium text-gray-500"
+                        x-text="`${charCount} characters`"
+                      ></p>
+                    </div>
+                  </div>
+
+                  <!-- SEO Tab -->
+                  <div x-show="activeTab === 'seo'" class="p-6">
+                    <div class="space-y-4">
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-2"
+                          >Meta Description</label
+                        >
+                        <textarea
+                          placeholder="Brief description for search engines (150-160 chars)..."
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 resize-none"
+                          rows="3"
+                        ></textarea>
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-2"
+                          >Focus Keywords (comma separated)</label
+                        >
+                        <input
+                          type="text"
+                          placeholder="keyword1, keyword2, keyword3"
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-2"
+                          >Readability</label
+                        >
+                        <div
+                          class="flex items-center space-x-3 p-4 bg-green-50 border border-green-200 rounded-lg"
+                        >
+                          <i
+                            class="fas fa-check-circle text-green-600 text-xl"
+                          ></i>
+                          <span class="text-sm text-green-700"
+                            >Good readability score</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sidebar -->
+              <div class="lg:col-span-1 space-y-6">
+                <!-- Status Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                    Publication Status
+                  </h3>
+                  <div class="space-y-3 mb-4">
+                    <label class="flex items-center cursor-pointer">
+                      <input
+                        id="statusDraft"
+                        type="radio"
+                        name="status"
+                        value="draft"
+                        checked
+                        class="w-4 h-4 text-blue-600"
+                      />
+                      <span class="ml-3 text-sm text-gray-700"
+                        >Save as Draft</span
+                      >
+                    </label>
+                    <label class="flex items-center cursor-pointer">
+                      <input
+                        id="statusPublish"
+                        type="radio"
+                        name="status"
+                        value="published"
+                        class="w-4 h-4 text-blue-600"
+                      />
+                      <span class="ml-3 text-sm text-gray-700"
+                        >Publish Now</span
+                      >
+                    </label>
+                    <!-- <label class="flex items-center cursor-pointer">
+                      <input
+                        type="radio"
+                        name="status"
+                        value="scheduled"
+                        class="w-4 h-4 text-blue-600"
+                      />
+                      <span class="ml-3 text-sm text-gray-700"
+                        >Schedule for Later</span
+                      >
+                    </label> -->
+                  </div>
+                  <div class="border-t pt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >Publish Date</label
+                    >
+                    <input
+                      id="publishedDate"
+                      type="datetime-local"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <!-- Category Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                    Category
+                  </h3>
+                  <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >Category</label
+                    >
+                    <select
+                      id="selectCategoryId"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
+                    >
+                      <option selected disabled>Select a category</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                <a
+                  href="posts-list.html"
+                  class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium text-center"
+                >
+                  Cancel
+                </a>
+                <button
+                  id="btnSubmit"
+                  type="submit"
+                  class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
+                  <i class="fas fa-paper-plane mr-2"></i>Create Post
+                </button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="/assets/js/common.js"></script>
+    <script src="/assets/js/post-create.js"></script>
+  </body>
+</html>
